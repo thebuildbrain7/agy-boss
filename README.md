@@ -7,11 +7,11 @@
 ![OS: Windows | macOS | Linux](https://img.shields.io/badge/OS-Windows%20%7C%20macOS%20%7C%20Linux-lightgrey.svg)
 ![Google Policy: Compliant](https://img.shields.io/badge/Antigravity%20Policy-Compliant-success.svg)
 
-One single Agent Skill (`agy`) that turns your main AI into the **Boss** (plans & reviews) and Google's official Antigravity CLI into the **Builder** (writes code, runs tests, fixes errors).
+One single Agent Skill (`agy`) that turns your main AI into the **Boss** (plans contracts & verifies output) and Google's official Antigravity CLI into the **Builder** (writes code, runs tests, fixes errors).
 
 * Pure Markdown — zero scripts, zero Node/Python dependencies, native Windows + macOS + Linux support.
-* Auto-installs Google's official `agy` CLI and opens Google Sign-In on first run.
-* Works globally across every project once installed.
+* Auto-installs Google's official `agy` CLI, opens Google Sign-In on first run, and takes over automatically once you sign in.
+* Keeps your Boss strictly out of source edits and works best on multi-file features, refactors, and test-fix loops.
 
 ---
 
@@ -22,7 +22,7 @@ One single Agent Skill (`agy`) that turns your main AI into the **Boss** (plans 
         │
         ▼
 ┌────────────────────────────┐
-│  THE BOSS (Claude / Codex) │ ──► Writes a tight plan to TASK.md
+│  THE BOSS (Claude / Codex) │ ──► Writes concrete contracts to TASK.md
 └────────────────────────────┘
         │
         ▼
@@ -32,13 +32,13 @@ One single Agent Skill (`agy`) that turns your main AI into the **Boss** (plans 
         │
         ▼
 ┌────────────────────────────┐
-│  THE BOSS (Claude / Codex) │ ──► Audits the diff & catches missed bugs
+│  THE BOSS (Claude / Codex) │ ──► Verifies real output (+ 1 agy -c fix pass if needed)
 └────────────────────────────┘
 ```
 
 | Role | Tool | Job |
 | :--- | :--- | :--- |
-| **Boss** | Claude Code / OpenAI Codex / Cursor | Plans the architecture, delegates the grind, and reviews the final diff for bugs. |
+| **Boss** | Claude Code / OpenAI Codex / Cursor | Architects the contracts, delegates all source edits, verifies real runtime/test behavior, and triggers one targeted fix pass if defects appear. |
 | **Builder** | Google Antigravity CLI (`agy`) | Writes the files, runs tests, and burns through edit-test-fix loops on Google's quota. |
 
 ---
@@ -84,7 +84,7 @@ Inside a `claude` terminal session, run these three commands **one at a time**:
 Paste this into Codex once:
 
 ```text
-$skill-installer install https://github.com/thebuildbrain7/agy-boss/tree/main/skills/agy
+$skill-installer install [https://github.com/thebuildbrain7/agy-boss/tree/main/skills/agy](https://github.com/thebuildbrain7/agy-boss/tree/main/skills/agy)
 ```
 
 **How to use in any project:**
@@ -111,7 +111,7 @@ npx skills@latest add thebuildbrain7/agy-boss
 Never want to touch a terminal? Paste this into Claude Desktop, Codex, or Cursor:
 
 ```text
-Download the skills/agy folder from github.com/thebuildbrain7/agy-boss into my user skills folder, then run agy.
+Download the skills/agy folder from [github.com/thebuildbrain7/agy-boss](https://github.com/thebuildbrain7/agy-boss) into my user skills folder, then run agy.
 ```
 
 ---
@@ -119,9 +119,10 @@ Download the skills/agy folder from github.com/thebuildbrain7/agy-boss into my u
 ## What Happens on First Run
 
 1. Run the trigger once (with or without a task).
-2. If Google's `agy` CLI isn't installed yet, your agent downloads it using Google's official installer ([CLI guide](https://antigravity.google/docs/cli)).
-3. If you aren't signed in, a terminal window pops up automatically — finish Google Sign-In in your browser, close the window, and reply **`done`**.
-4. After that, every future task runs straight through the Boss → Builder → Audit loop automatically.
+2. If Google's `agy` CLI isn't installed yet, your agent installs it using Google's official installer ([CLI guide](https://antigravity.google/docs/cli)) — on Windows, into `%USERPROFILE%\.local\bin` so packaged apps like Claude Desktop don't trap the binary in an MSIX cache.
+3. If you aren't signed in, a login terminal opens automatically. Sign in with Google in Chrome, click **Copy to Clipboard** on Google's authorization code screen, paste the code into that **terminal window** (**not** into Claude/Codex chat), and press **Enter**.
+4. Once sign-in finishes, the terminal closes automatically and your agent takes over immediately — no need to reply `done` (unless sign-in takes longer than ~2 minutes and times out).
+5. After that one-time login, every future task runs straight through the Boss → Builder → Verify loop automatically.
 
 > [!TIP]
 > Running `/boss:agy` or `$agy` with **no task** runs a quick setup/login check and stops.
@@ -130,7 +131,13 @@ Download the skills/agy folder from github.com/thebuildbrain7/agy-boss into my u
 
 ## Switching Models & Effort
 
-**Gemini 4 Hydrogen at Medium effort** is the default on Free, Plus, and standard Pro trials. Hydrogen is included on every Antigravity plan and works well for fast test-fix loops. With no task or project override, `agy-boss` leaves the choice to `agy`, so saved settings apply and plans that include Neon can default to Neon. [Google's model guide](https://antigravity.google/docs/models)
+With no task or project override, `agy-boss` leaves the **model** to `agy`'s saved or account default (**Gemini 4 Hydrogen** on Free, Plus, and standard Pro trials) and **auto-routes reasoning effort** based on task complexity:
+
+* **Hard greenfield builds, visual/canvas rendering, or complex architecture:** `--effort xhigh` (falls back automatically to `--effort high` if rejected).
+* **Standard multi-file features, refactors, or tricky bug fixes:** `--effort high`.
+* **Small, routine edits:** omits `--effort` so `agy` stays fast.
+
+See [Google's model guide](https://antigravity.google/docs/models) for plan availability.
 
 | Setting | Choices for a task or project |
 | --- | --- |
@@ -139,8 +146,8 @@ Download the skills/agy folder from github.com/thebuildbrain7/agy-boss into my u
 
 | Example | Copy into your coding agent |
 | --- | --- |
-| Default (Hydrogen + Medium on a fresh Free account) | `/boss:agy Build a todo app with tests` |
-| Heavy reasoning | `/boss:agy use neon high effort to refactor the checkout flow` |
+| Auto-routed default | `/boss:agy Build a todo app with unit tests` |
+| Heavy reasoning | `/boss:agy use neon xhigh to refactor the checkout flow` |
 | Fast, light edit | `$agy use low effort to rename the CSS variables` |
 
 Set a global default with `/model` and `/effort` inside `agy`, or set a project default by adding `agy-boss: model=gemini-4-neon, effort=high` to the root `CLAUDE.md` or `AGENTS.md`.
@@ -159,6 +166,12 @@ Set a global default with `/model` and `/effort` inside `agy`, or set a project 
 ## Troubleshooting
 
 <details>
+<summary><strong>Chrome shows a Google authorization code — where do I paste it?</strong></summary>
+
+Click **Copy to Clipboard** on the Google Antigravity page, switch to the **terminal window** that popped up running `agy`, paste the code there, and press **Enter**. Do **not** paste it into Claude or Codex chat — the agent cannot complete another terminal's OAuth flow. Once accepted in the terminal, the window closes automatically and your agent takes over.
+</details>
+
+<details>
 <summary><strong>Codex or Claude asks for sandbox / network approval</strong></summary>
 
 Click **Approve**. `agy` requires internet access to reach Google's servers and local write access to `~/.gemini/`.
@@ -167,7 +180,7 @@ Click **Approve**. `agy` requires internet access to reach Google's servers and 
 <details>
 <summary><strong><code>agy not found</code> error</strong></summary>
 
-Re-run the trigger so the skill resolves the full binary path. If your desktop app cached an older `PATH`, fully quit and reopen it.
+Re-run the trigger so the skill resolves the full binary path (on Windows it checks `PATH`, `%LOCALAPPDATA%\agy\bin\agy.exe`, and `%USERPROFILE%\.local\bin\agy.exe`). If your desktop app cached an older `PATH`, fully quit and reopen it.
 </details>
 
 <details>
