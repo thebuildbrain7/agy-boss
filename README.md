@@ -45,13 +45,30 @@ One single Agent Skill (`agy`) that turns your main AI into the **Boss** (plans 
 
 ## Quick Install (Pick Your App)
 
-### Option 1: Claude Code / Claude Desktop (Plugin)
+### Option 1: Claude Desktop (GUI)
 
-Paste these three commands into your Claude Code session once:
+1. Open **Settings → Plugins → Add ▼ → Add marketplace → Add from a repository**.
+2. Paste `https://github.com/thebuildbrain7/agy-boss` and confirm.
+3. Click **Add** on **Boss**.
+
+**How to use in any project:**
+```text
+/boss:agy Build a dark mode toggle and add unit tests
+```
+
+---
+
+### Option 2: Claude Code CLI (Terminal)
+
+Inside a `claude` terminal session, run these three commands **one at a time**:
 
 ```text
 /plugin marketplace add thebuildbrain7/agy-boss
+```
+```text
 /plugin install boss@agy-boss-marketplace
+```
+```text
 /reload-plugins
 ```
 
@@ -62,7 +79,7 @@ Paste these three commands into your Claude Code session once:
 
 ---
 
-### Option 2: OpenAI Codex (Desktop App / CLI)
+### Option 3: OpenAI Codex (Desktop App / CLI)
 
 Paste this into Codex once:
 
@@ -77,7 +94,7 @@ $agy Fix the checkout so two clicks on Pay only create one order, and add a regr
 
 ---
 
-### Option 3: Universal 1-Liner (Claude, Codex, Cursor, & More)
+### Option 4: Universal 1-Liner (Claude, Codex, Cursor, & More)
 
 Run in any terminal and select your agent(s):
 
@@ -89,7 +106,7 @@ npx skills@latest add thebuildbrain7/agy-boss
 
 ---
 
-### Option 4: Zero-Terminal Desktop Prompt
+### Option 5: Zero-Terminal Desktop Prompt
 
 Never want to touch a terminal? Paste this into Claude Desktop, Codex, or Cursor:
 
