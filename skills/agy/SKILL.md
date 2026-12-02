@@ -10,37 +10,69 @@ You are the Architect and Reviewer. Own the plan and the final review. Delegate 
 
 ## Step 1 — Set up the CLI when needed
 
-Identify the operating system and the shell the host actually runs. Locate the executable on PATH first, then check the default install location.
+Identify the operating system and the shell the host actually runs. Locate the executable on PATH first, then check the default install locations in order.
 
-| Environment | PATH lookup | Default executable |
+| Environment | PATH lookup | Default executables (check in order) |
 | --- | --- | --- |
-| Windows PowerShell | `(Get-Command agy.exe -CommandType Application -ErrorAction SilentlyContinue).Source` | `%LOCALAPPDATA%\agy\bin\agy.exe` |
-| Windows Git Bash/sh | `command -v agy.exe` | `"$LOCALAPPDATA/agy/bin/agy.exe"` |
+| Windows PowerShell | `(Get-Command agy.exe -CommandType Application -ErrorAction SilentlyContinue).Source` | `%LOCALAPPDATA%\agy\bin\agy.exe`, then `%USERPROFILE%\.local\bin\agy.exe` |
+| Windows Git Bash/sh | `command -v agy.exe` | `"$LOCALAPPDATA/agy/bin/agy.exe"`, then `"$USERPROFILE/.local/bin/agy.exe"` |
 | macOS or Linux | `command -v agy` | `"$HOME/.local/bin/agy"` |
 
-If missing, use the host's approval flow for network access and installation outside the sandbox. Run the official installer for the detected OS.
+If missing, use the host's approval flow for network access and installation outside the sandbox. Run the official installer for the detected OS. On Windows, install into `%USERPROFILE%\.local\bin` so packaged apps (such as Claude Desktop MSIX) do not virtualize the binary into a private `AppData\Local\Packages` cache.
 
-- Windows PowerShell `irm https://antigravity.google/cli/install.ps1 | iex`
-- macOS or Linux `curl -fsSL https://antigravity.google/cli/install.sh | bash`
+- **Windows PowerShell:** `& ([scriptblock]::Create((irm https://antigravity.google/cli/install.ps1))) --dir "$env:USERPROFILE\.local\bin"`
+- **Windows Git Bash/sh:** `powershell -NoProfile -Command '& ([scriptblock]::Create((irm https://antigravity.google/cli/install.ps1))) --dir "$env:USERPROFILE\.local\bin"'`
+- **macOS or Linux:** `curl -fsSL https://antigravity.google/cli/install.sh | bash`
 
-On Windows under Git Bash/sh, wrap **every PowerShell command** in `powershell -NoProfile -Command "..."`. For example, install with `powershell -NoProfile -Command "irm https://antigravity.google/cli/install.ps1 | iex"`.
+Resolve the literal full path to the installed executable, checking the default locations again after installation. Use that exact path (`<agy-path>`) for the rest of the task so a stale PATH needs no restart. Quote it for the active shell. In PowerShell, invoke a quoted path with the call operator, as in `& '<agy-path>' models`.
 
-Resolve the full path to the installed executable, checking the default location again after installation. Use that exact path for the rest of the task so a stale PATH needs no restart. Below, `<agy-path>` stands for that path. Quote it for the active shell. In PowerShell, invoke a quoted path with the call operator, as in `& '<agy-path>' -p "Reply OK"`.
+Check authentication by running `<agy-path> models` outside the sandbox **only after a fresh install or when the user supplied no coding task**. Do **not** run `agy -p` as an auth check (unauthenticated `-p` hangs 60s waiting on stdin). With an existing CLI and a task, proceed directly to Step 2.
 
-Run `<agy-path> -p "Reply OK"` outside the sandbox **only after a fresh install or when the user supplied no coding task**. With an existing CLI and a task, proceed directly to Step 2.
+If `<agy-path> models` or Step 3 reports an authentication error:
 
-If the check or the build in Step 3 reports an authentication error, open a visible interactive terminal running the resolved binary. Use the host's approval flow if needed.
+1. Tell the user in one brief line **before** launching the terminal:
+   > Opening the Antigravity login terminal now. Sign in with Google in Chrome, click **Copy to Clipboard**, paste the code into the terminal window that opens (**not** into this chat), and press **Enter** — I will close the window and take over automatically once sign-in finishes.
 
-- **Windows PowerShell** — Run `Start-Process powershell -ArgumentList "-NoExit", "-Command", "& '<agy-path>'"`. Insert the full Windows path as a PowerShell string literal, escaping it for each shell that reads it.
-- **Windows Git Bash/sh** — Use the same launcher through `powershell -NoProfile -Command "..."`. For a path containing spaces or shell metacharacters, pass the resolved Windows path through the environment. In Git Bash, with `agy_path` set to the resolved executable, run `AGY_BOSS_LOGIN_EXE="$(cygpath -aw "$agy_path")" powershell -NoProfile -Command "Start-Process powershell -ArgumentList '-NoExit','-Command','& \$env:AGY_BOSS_LOGIN_EXE'"`.
-- **macOS** — With `agy_path` set to the resolved executable, run `osascript -e 'on run argv' -e 'tell application "Terminal" to do script (quoted form of (item 1 of argv))' -e 'end run' "$agy_path"`.
-- **Linux** — Launch an installed terminal emulator, for example `gnome-terminal -- "$agy_path"` or `xterm -e "$agy_path"`, using the resolved path. In a headless session, print the exact shell-quoted command the user can run in their own terminal.
+2. Launch the visible interactive terminal and wait synchronously in the foreground until `<agy-path> models` succeeds (use the host's approval flow if needed, and request a 3-minute command timeout if the tool supports it):
 
-Ask the user to finish Google Sign-In in that terminal, close it, and reply "done". Wait for their reply. Resume the command that needed authentication, either the setup check or Step 3. Surface other errors with their diagnostics.
+- **Windows PowerShell:**
+  ```powershell
+  $exe = '<agy-path>'
+  $p = Start-Process -FilePath $exe -PassThru
+  $deadline = (Get-Date).AddSeconds(110)
+  while (-not $p.HasExited -and (Get-Date) -lt $deadline) {
+    Start-Sleep -Seconds 2
+    & $exe models *> $null
+    if ($LASTEXITCODE -eq 0) {
+      Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+      break
+    }
+  }
+  & $exe models *> $null
+  if ($LASTEXITCODE -ne 0) { exit 1 }
+  ```
+- **Windows Git Bash/sh:**
+  ```bash
+  AGY_BOSS_LOGIN_EXE="$(cygpath -aw "$agy_path")" powershell -NoProfile -Command '$p = Start-Process -FilePath $env:AGY_BOSS_LOGIN_EXE -PassThru; $deadline = (Get-Date).AddSeconds(110); while (-not $p.HasExited -and (Get-Date) -lt $deadline) { Start-Sleep -Seconds 2; & $env:AGY_BOSS_LOGIN_EXE models *> $null; if ($LASTEXITCODE -eq 0) { Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue; break } }; & $env:AGY_BOSS_LOGIN_EXE models *> $null; if ($LASTEXITCODE -ne 0) { exit 1 }'
+  ```
+- **macOS:**
+  ```bash
+  osascript -e 'on run argv' -e 'tell application "Terminal" to do script (quoted form of (item 1 of argv))' -e 'end run' "$agy_path"
+  end=$((SECONDS + 110))
+  while [ "$SECONDS" -lt "$end" ]; do
+    sleep 2
+    "$agy_path" models >/dev/null 2>&1 && exit 0
+  done
+  exit 1
+  ```
+- **Linux:**
+  Launch an installed terminal emulator (`gnome-terminal -- "$agy_path"` or `xterm -e "$agy_path"` in the background) and run the same 110-second `"$agy_path" models >/dev/null 2>&1` polling loop. In a headless session, print the exact shell-quoted command for the user to run and wait for them to reply "done".
 
-After a successful setup check with no coding task, stop and reply with this exact message.
+3. When the command exits `0`, **immediately continue automatically**—do not ask the user to reply "done". If the user supplied a coding task, proceed straight to Step 2 (or rerun Step 3). If the user supplied no coding task, stop and reply with this exact message:
 
 > Setup complete. Run this skill with your task next.
+
+If the launcher times out or exits non-zero (for example, the user closed the window before completing sign-in), ask them to finish signing in in the terminal and reply "done", then re-verify with `<agy-path> models`. Surface other errors with their diagnostics.
 
 ## Step 2 — Plan
 
@@ -73,7 +105,7 @@ Run from the directory containing `TASK.md`. Use the host's approved execution o
 
 Append only the flags selected above. Omit the brackets and pass each value as a single argument. If the CLI rejects a shorthand ID, use `<agy-path> models` to find a listed ID matching the requested model and effort. Retry an unambiguous match and report any unavailable choice to the user.
 
-In PowerShell, prefix the quoted executable with `&`. For an authentication error, use the interactive sign-in flow in Step 1 and rerun this command after the user replies "done". For a timeout or other failure, capture the diagnostic and audit any partial edits.
+In PowerShell, prefix the quoted executable with `&`. For an authentication error, run the interactive sign-in flow in Step 1 and rerun this command once authentication succeeds. For a timeout or other failure, capture the diagnostic and audit any partial edits.
 
 ## Step 4 — Audit and report
 
