@@ -111,6 +111,25 @@ Download the skills/agy folder from [github.com/thebuildbrain7/agy-boss](https:/
 
 ---
 
+## Switching Models & Effort
+
+**Gemini 4 Hydrogen at Medium effort** is the default on Free, Plus, and standard Pro trials. Hydrogen is included on every Antigravity plan and works well for fast test-fix loops. With no task or project override, `agy-boss` leaves the choice to `agy`, so saved settings apply and plans that include Neon can default to Neon. [Google's model guide](https://antigravity.google/docs/models)
+
+| Setting | Choices for a task or project |
+| --- | --- |
+| Model | `hydrogen`, `neon`, `carbon`, `orchestrator`, or an explicit model ID |
+| Effort | `low`, `medium`, `high`, `xhigh`, `max` (availability varies by model). Orchestrator manages its own effort. |
+
+| Example | Copy into your coding agent |
+| --- | --- |
+| Default (Hydrogen + Medium on a fresh Free account) | `/boss:agy Build a todo app with tests` |
+| Heavy reasoning | `/boss:agy use neon high effort to refactor the checkout flow` |
+| Fast, light edit | `$agy use low effort to rename the CSS variables` |
+
+Set a global default with `/model` and `/effort` inside `agy`, or set a project default by adding `agy-boss: model=gemini-4-neon, effort=high` to the root `CLAUDE.md` or `AGENTS.md`.
+
+---
+
 ## Is This Allowed by Google?
 
 > [!NOTE]

@@ -55,13 +55,23 @@ For each new task, overwrite `TASK.md` in the project root with a concise spec u
 
 In a Git worktree, ensure the project's `.gitignore` includes `TASK.md`. Add the entry once and preserve existing rules.
 
+### Model & Effort Selection
+
+- **Per task.** When writing or appending to `TASK.md`, extract any preference for the Builder from the user's prompt. Recognize plain English (`use neon high effort`, `with carbon`, `low effort`), bracket shorthand (`[neon, high]`), and explicit flags (`--model <id>`, `--effort <level>`). Keep only the coding spec in `TASK.md`. Preserve terms that describe the work itself, such as “rename the neon CSS variable.”
+- **Per project.** Only when the prompt specifies neither setting, read an `agy-boss:` preference from the project root's `CLAUDE.md` or `AGENTS.md`. Either key can stand alone, as in `agy-boss: effort=low`, or they can be combined as `agy-boss: model=gemini-4-neon, effort=high`.
+- **Default.** Omit both flags when neither source supplies a preference. This uses the saved `agy` default or the account's built-in default (Gemini 4 Hydrogen at Medium on Free, Plus, and standard Pro trials).
+- **Model.** Map `hydrogen` to `gemini-4-hydrogen`, `neon` to `gemini-4-neon`, `carbon` to `gemini-4-carbon`, and `orchestrator` to `orchestrator`. Pass any other explicit model ID through unchanged.
+- **Effort.** Accept `low`, `medium`, `high`, `xhigh`, or `max`, subject to the selected model's supported levels. When the selected model is Orchestrator, omit `--effort` even if requested. It manages its own reasoning budget.
+
 ## Step 3 — Delegate the build
 
 Run from the directory containing `TASK.md`. Use the host's approved execution outside the sandbox, or request it for this command. The CLI needs to reach Google and write its state under `~/.gemini/`. Run synchronously in the foreground and wait for the same process to exit.
 
 ```text
-"<agy-path>" -p "Read TASK.md, implement the changes, run the verification command, and fix errors until all tests pass. Reply only with modified files and test results." --dangerously-skip-permissions --print-timeout 300s
+"<agy-path>" -p "Read TASK.md, implement the changes, run the verification command, and fix errors until all tests pass. Reply only with modified files and test results." --dangerously-skip-permissions --print-timeout 300s [--model <model-id>] [--effort <level>]
 ```
+
+Append only the flags selected above. Omit the brackets and pass each value as a single argument. If the CLI rejects a shorthand ID, use `<agy-path> models` to find a listed ID matching the requested model and effort. Retry an unambiguous match and report any unavailable choice to the user.
 
 In PowerShell, prefix the quoted executable with `&`. For an authentication error, use the interactive sign-in flow in Step 1 and rerun this command after the user replies "done". For a timeout or other failure, capture the diagnostic and audit any partial edits.
 
