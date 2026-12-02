@@ -1,32 +1,146 @@
 # agy-boss
 
-Use one trigger to save more of your five-hour Claude Code or Codex quota for planning and review.  
-Your main agent writes the plan and reviews the diff. Google's Antigravity CLI (`agy`) writes the code, runs the tests, and fixes failures.
+**Stop burning your 5-hour Claude Code or Codex limit on boring typing and test loops.**
 
-## Install & trigger
+![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)
+![Dependencies: Zero](https://img.shields.io/badge/dependencies-zero-brightgreen.svg)
+![OS: Windows | macOS | Linux](https://img.shields.io/badge/OS-Windows%20%7C%20macOS%20%7C%20Linux-lightgrey.svg)
+![Google Policy: Compliant](https://img.shields.io/badge/Antigravity%20Policy-Compliant-success.svg)
 
-Choose one row. Run each install command in order, then use the trigger in the project you want to change.
+One single Agent Skill (`agy`) that turns your main AI into the **Boss** (plans & reviews) and Google's official Antigravity CLI into the **Builder** (writes code, runs tests, fixes errors).
 
-| Where you work | Install | Trigger |
-| --- | --- | --- |
-| **Claude Code / Desktop (plugin)** | In the Code session, run `/plugin marketplace add thebuildbrain7/agy-boss`<br>then `/plugin install boss@agy-boss-marketplace`<br>then `/reload-plugins` | `/boss:agy <what to build>` |
-| **OpenAI Codex** | In Codex, enter `$skill-installer install https://github.com/thebuildbrain7/agy-boss/tree/main/skills/agy` | `$agy <what to build>` |
-| **Universal one-liner (Claude, Codex, Cursor, etc.)** | In a terminal with `npx`, run `npx skills@latest add thebuildbrain7/agy-boss` and select your agent. | `/agy <what to build>` in Claude<br>`$agy <what to build>` in Codex<br>In other agents, select the `agy` skill. |
-| **Zero-terminal desktop prompt** | `Download the skills/agy folder from github.com/thebuildbrain7/agy-boss into my user skills folder, then run agy.` | Paste the prompt into your agent to run setup. For your next request, select `agy` and describe the task. |
+* Pure Markdown — zero scripts, zero Node/Python dependencies, native Windows + macOS + Linux support.
+* Auto-installs Google's official `agy` CLI and opens Google Sign-In on first run.
+* Works globally across every project once installed.
 
-For example, in Codex, type `$agy Fix the checkout so two clicks on Pay create only one order. Add a regression test.`
+---
 
-On first use, the skill finds or installs Google's CLI. If sign-in is needed, it opens an interactive terminal for you. Finish Google Sign-In, close that window, and reply **done** in your original chat. Running the trigger without a task checks setup. With a task, your agent writes `TASK.md` in the project root, gives it to the Builder, then reviews the edits and reports the test results. The skill itself has no runtime dependencies. [Google's CLI installation guide](https://antigravity.google/docs/cli)
+## How It Works
 
-## Is this allowed?
+```text
+  You ("Build X")
+        │
+        ▼
+┌────────────────────────────┐
+│  THE BOSS (Claude / Codex) │ ──► Writes a tight plan to TASK.md
+└────────────────────────────┘
+        │
+        ▼
+┌────────────────────────────┐
+│  THE BUILDER (Google agy)  │ ──► Writes code, runs tests, fixes failures
+└────────────────────────────┘
+        │
+        ▼
+┌────────────────────────────┐
+│  THE BOSS (Claude / Codex) │ ──► Audits the diff & catches missed bugs
+└────────────────────────────┘
+```
 
-Yes. As of December 1, 2026, section 6 of Google's Antigravity terms permits another agent to call the official, unmodified CLI as a tool, including in headless mode. Google prohibits using Antigravity credentials outside its runtime or turning the runtime into a raw model proxy. This project bans OAuth shims, proxies, and third-party wrappers. Sign in directly through the official CLI. [Google Antigravity Additional Terms of Service, section 6](https://antigravity.google/terms)
+| Role | Tool | Job |
+| :--- | :--- | :--- |
+| **Boss** | Claude Code / OpenAI Codex / Cursor | Plans the architecture, delegates the grind, and reviews the final diff for bugs. |
+| **Builder** | Google Antigravity CLI (`agy`) | Writes the files, runs tests, and burns through edit-test-fix loops on Google's quota. |
+
+---
+
+## Quick Install (Pick Your App)
+
+### Option 1: Claude Code / Claude Desktop (Plugin)
+
+Paste these three commands into your Claude Code session once:
+
+```text
+/plugin marketplace add thebuildbrain7/agy-boss
+/plugin install boss@agy-boss-marketplace
+/reload-plugins
+```
+
+**How to use in any project:**
+```text
+/boss:agy Build a dark mode toggle and add unit tests
+```
+
+---
+
+### Option 2: OpenAI Codex (Desktop App / CLI)
+
+Paste this into Codex once:
+
+```text
+$skill-installer install [https://github.com/thebuildbrain7/agy-boss/tree/main/skills/agy](https://github.com/thebuildbrain7/agy-boss/tree/main/skills/agy)
+```
+
+**How to use in any project:**
+```text
+$agy Fix the checkout so two clicks on Pay only create one order, and add a regression test
+```
+
+---
+
+### Option 3: Universal 1-Liner (Claude, Codex, Cursor, & More)
+
+Run in any terminal and select your agent(s):
+
+```bash
+npx skills@latest add thebuildbrain7/agy-boss
+```
+
+**How to use:** `/agy <what to build>` in Claude, `$agy <what to build>` in Codex, or select the `agy` skill in your agent.
+
+---
+
+### Option 4: Zero-Terminal Desktop Prompt
+
+Never want to touch a terminal? Paste this into Claude Desktop, Codex, or Cursor:
+
+```text
+Download the skills/agy folder from [github.com/thebuildbrain7/agy-boss](https://github.com/thebuildbrain7/agy-boss) into my user skills folder, then run agy.
+```
+
+---
+
+## What Happens on First Run
+
+1. Run the trigger once (with or without a task).
+2. If Google's `agy` CLI isn't installed yet, your agent downloads it using Google's official installer ([CLI guide](https://antigravity.google/docs/cli)).
+3. If you aren't signed in, a terminal window pops up automatically — finish Google Sign-In in your browser, close the window, and reply **`done`**.
+4. After that, every future task runs straight through the Boss → Builder → Audit loop automatically.
+
+> [!TIP]
+> Running `/boss:agy` or `$agy` with **no task** runs a quick setup/login check and stops.
+
+---
+
+## Is This Allowed by Google?
+
+> [!NOTE]
+> **Yes.** As of December 1, 2026, section 6 of [Google's Antigravity Additional Terms of Service](https://antigravity.google/terms) permits another agent to call the **official, unmodified `agy` CLI** as a tool, including in headless mode.
+>
+> OAuth proxies, credential extraction, and model-proxying shims remain strictly prohibited. This repo uses **only** Google's official installer and unmodified CLI binary — sign in directly with your own Google account.
+
+---
 
 ## Troubleshooting
 
-- **Codex or Claude asks for sandbox approval.** Click **Approve** for the requested network and unsandboxed execution so `agy` can reach Google's servers and write its local state in `~/.gemini/`.
-- **`agy not found`.** Re-run the skill to locate the installed executable by its full path. If your desktop app still has an old PATH, restart it and try the trigger again.
-- **What does `--dangerously-skip-permissions` do?** It lets the Builder edit files and run commands without asking at each step. Use it in a Git-tracked project where you can review tracked edits with `git diff` and find new files with `git status`. [Google's CLI permissions guide](https://antigravity.google/docs/permissions/)
+<details>
+<summary><strong>Codex or Claude asks for sandbox / network approval</strong></summary>
+
+Click **Approve**. `agy` requires internet access to reach Google's servers and local write access to `~/.gemini/`.
+</details>
+
+<details>
+<summary><strong><code>agy not found</code> error</strong></summary>
+
+Re-run the trigger so the skill resolves the full binary path. If your desktop app cached an older `PATH`, fully quit and reopen it.
+</details>
+
+<details>
+<summary><strong>What does <code>--dangerously-skip-permissions</code> do?</strong></summary>
+
+It lets Antigravity edit files and run test commands without pausing for approval at every step ([Google's CLI permissions guide](https://antigravity.google/docs/permissions/)). Use it inside Git-tracked projects so every change stays reviewable via `git diff` and `git status`.
+</details>
+
+---
 
 ## License
 
