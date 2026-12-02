@@ -67,7 +67,7 @@ Paste these three commands into your Claude Code session once:
 Paste this into Codex once:
 
 ```text
-$skill-installer install [https://github.com/thebuildbrain7/agy-boss/tree/main/skills/agy](https://github.com/thebuildbrain7/agy-boss/tree/main/skills/agy)
+$skill-installer install https://github.com/thebuildbrain7/agy-boss/tree/main/skills/agy
 ```
 
 **How to use in any project:**
@@ -94,7 +94,7 @@ npx skills@latest add thebuildbrain7/agy-boss
 Never want to touch a terminal? Paste this into Claude Desktop, Codex, or Cursor:
 
 ```text
-Download the skills/agy folder from [github.com/thebuildbrain7/agy-boss](https://github.com/thebuildbrain7/agy-boss) into my user skills folder, then run agy.
+Download the skills/agy folder from github.com/thebuildbrain7/agy-boss into my user skills folder, then run agy.
 ```
 
 ---
