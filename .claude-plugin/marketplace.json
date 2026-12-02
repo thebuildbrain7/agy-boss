@@ -1,0 +1,13 @@
+{
+  "name": "agy-boss-marketplace",
+  "owner": {
+    "name": "thebuildbrain7"
+  },
+  "plugins": [
+    {
+      "name": "boss",
+      "source": "./",
+      "description": "Let Claude Code plan and review while Google Antigravity CLI writes and tests the code."
+    }
+  ]
+}

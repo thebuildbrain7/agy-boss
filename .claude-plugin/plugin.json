@@ -1,0 +1,11 @@
+{
+  "name": "boss",
+  "version": "1.0.0",
+  "description": "Use Claude Code as the boss and Google Antigravity (agy) as the coding worker across any project.",
+  "author": {
+    "name": "thebuildbrain7",
+    "url": "https://github.com/thebuildbrain7"
+  },
+  "repository": "https://github.com/thebuildbrain7/agy-boss",
+  "license": "MIT"
+}
